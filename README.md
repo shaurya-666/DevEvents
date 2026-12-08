@@ -9,7 +9,7 @@ DevEvents is a web app for discovering developer events, including hackathons, m
 - Interactive animated background
 - Local event images and icons
 
-The featured events currently use sample titles and image assets.
+Event listings live in `lib/constants.ts` and use image assets from `public/images/`. Dates and schedules can change; confirm details with event organizers.
 
 ## Tech stack
 
@@ -53,15 +53,17 @@ Run `npm run build` before `npm run start`.
 app/
   globals.css       Global styles
   layout.tsx        Root layout, navigation, and background
-  page.tsx          Homepage and featured event data
+  page.tsx          Homepage and featured event cards
 components/
   EventCard.tsx     Featured event card
   ExploreBtn.tsx   Homepage explore button
   FluxLines.jsx     Animated background component
   Navbar.tsx        Site navigation
+lib/
+  constants.ts      Featured event data
 public/
   icons/            Interface icons and logo
   images/           Event artwork
 ```
 
-To change the featured events, edit the `events` array in `app/page.tsx`. Event images are stored in `public/images/`.
+To change the featured events, edit the `events` array in `lib/constants.ts`. Event images are stored in `public/images/`.

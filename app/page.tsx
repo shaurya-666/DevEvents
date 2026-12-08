@@ -1,13 +1,6 @@
 import ExploreBtn from "@/components/ExploreBtn";
 import EventCard from "@/components/EventCard";
-
-const events = [
-  { image: "/images/event1.png", title: "Event 1" },
-  { image: "/images/event2.png", title: "Event 2" },
-  { image: "/images/event3.png", title: "Event 3" },
-  { image: "/images/event4.png", title: "Event 4" },
-  { image: "/images/event5.png", title: "Event 5" },
-];
+import { events } from "@/lib/constants";
 
 const Page = () => {
   return (
@@ -22,7 +15,7 @@ const Page = () => {
 
       <ExploreBtn />
 
-      <div className="mt-20 space-y-7">
+      <div id="events" className="mt-20 space-y-7 scroll-mt-24">
         <h3>Featured Events</h3>
 
         <ul className="events">
