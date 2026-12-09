@@ -6,8 +6,9 @@ import { useState, type FormEvent } from "react";
 type CreateEventResponse = {
   message?: string;
   error?: string;
-  event?: { slug?: string };
 };
+
+const MAX_IMAGE_SIZE_BYTES = 4 * 1024 * 1024;
 
 const fieldClassName =
   "w-full rounded-md border border-dark-200 bg-dark-100 px-4 py-3 text-white";
@@ -22,6 +23,13 @@ const EventForm = () => {
     setErrorMessage("");
 
     const formData = new FormData(event.currentTarget);
+    const image = formData.get("image");
+
+    if (image instanceof File && image.size > MAX_IMAGE_SIZE_BYTES) {
+      setErrorMessage("The PNG image must be 4 MB or smaller.");
+      return;
+    }
+
     const agenda = String(formData.get("agenda") ?? "")
       .split(/\r?\n/)
       .map((item) => item.trim())
@@ -51,11 +59,7 @@ const EventForm = () => {
         throw new Error(result.error ?? result.message ?? "Failed to create event.");
       }
 
-      if (!result.event?.slug) {
-        throw new Error("Event was created, but its page could not be opened.");
-      }
-
-      router.push(`/events/${result.event.slug}`);
+      router.push("/");
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Failed to create event."
@@ -103,14 +107,18 @@ const EventForm = () => {
       </label>
 
       <label className="flex flex-col gap-2">
-        <span>Event image (PNG only)</span>
+        <span>Event image</span>
         <input
           className={fieldClassName}
           type="file"
           name="image"
           accept="image/png,.png"
+          aria-describedby="image-requirements"
           required
         />
+        <span id="image-requirements" className="text-sm text-light-100">
+          PNG only. Maximum file size: 4 MB.
+        </span>
       </label>
 
       <div className="grid gap-5 sm:grid-cols-2">
