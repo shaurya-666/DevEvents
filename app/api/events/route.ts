@@ -48,16 +48,30 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({message: "Invalid JSON data format"}, {status: 400});
         }
 
-        const file = formData.get('image') as File;
+        const file = formData.get('image');
 
-        if (!file) {
+        if (!(file instanceof File) || file.size === 0) {
             return NextResponse.json({message: "Image file is required"}, {status: 400});
+        }
+
+        if (file.type !== "image/png") {
+            return NextResponse.json({message: "Only PNG images are allowed"}, {status: 400});
         }
 
         let tags = JSON.parse(formData.get('tags') as string);
         let agenda = JSON.parse(formData.get('agenda') as string);
 
         const arrayBuffer = await file.arrayBuffer();
+        const signature = new Uint8Array(arrayBuffer).subarray(0, 8);
+        const isPng =
+            signature.length === 8 &&
+            [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every(
+                (byte, index) => signature[index] === byte
+            );
+
+        if (!isPng) {
+            return NextResponse.json({message: "Only PNG images are allowed"}, {status: 400});
+        }
 
         const buffer = Buffer.from(arrayBuffer);
        
