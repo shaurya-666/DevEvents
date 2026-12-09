@@ -37,7 +37,6 @@ DevEvents is a directory for discovering and sharing developer events such as ha
 
    ```dotenv
    MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
-   NEXT_PUBLIC_BASE_URL=http://localhost:3000
 
    CLOUDINARY_CLOUD_NAME=<cloud-name>
    CLOUDINARY_API_KEY=<api-key>
@@ -58,7 +57,7 @@ DevEvents is a directory for discovering and sharing developer events such as ha
 
 4. Open [http://localhost:3000](http://localhost:3000).
 
-`MONGODB_URI`, `NEXT_PUBLIC_BASE_URL`, and Cloudinary credentials are needed for the database-backed event features. `NEXT_PUBLIC_BASE_URL` should be the site's origin without a trailing slash. PostHog variables are optional.
+`MONGODB_URI` and Cloudinary credentials are needed for the database-backed event features. PostHog variables are optional.
 
 ## Routes
 
@@ -75,7 +74,7 @@ Event creation requires an image in PNG format. The form limits the image to 4 M
 
 ## Environment variables on Vercel
 
-Set the required variables in **Project Settings → Environment Variables** for each deployment environment you use. Set `NEXT_PUBLIC_BASE_URL` to the deployed site's origin and provide either `CLOUDINARY_URL` or all three Cloudinary credentials. Redeploy after changing environment variables so the deployment picks them up.
+Set the required variables in **Project Settings → Environment Variables** for each deployment environment you use, and provide either `CLOUDINARY_URL` or all three Cloudinary credentials. Redeploy after changing environment variables so the deployment picks them up.
 
 ## Available scripts
 

@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import BookEvent from "@/components/BookEvent";
 import EventCard from "@/components/EventCard";
 import { cacheLife } from "next/cache";
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+import Event from "@/database/event.model";
+import connectDB from "@/lib/mongodb";
 
 const EventDetailItem = ({
   icon,
@@ -64,40 +64,30 @@ const EventTags = ({ tags }: { tags: string[] }) => (
   </div>
 );
 
-const EventDetails = async ({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) => {
+const EventDetails = async ({ slug }: { slug: string }) => {
   "use cache";
   cacheLife("hours");
-  const { slug } = await params;
-  const request = await fetch(`${BASE_URL}/api/events/${slug}`);
-  if (request.status === 404) return notFound();
-  if (!request.ok) {
-    throw new Error(`Failed to fetch event: ${request.status} ${request.statusText}`);
-  }
+  await connectDB();
+  const event = await Event.findOne({ slug }).lean();
+
+  if (!event || !event.description) return notFound();
 
   const {
-    event: {
-      _id: eventId,
-      description,
-      image,
-      overview,
-      date,
-      time,
-      location,
-      mode,
-      agenda,
-      audience,
-      organizer,
-      tags,
-    },
-  } = await request.json();
-
-  if (!description) return notFound();
-
-  const bookings = 10
+    _id,
+    description,
+    image,
+    overview,
+    date,
+    time,
+    location,
+    mode,
+    agenda,
+    audience,
+    organizer,
+    tags,
+  } = event;
+  const eventId = _id.toString();
+  const bookings = 10;
 
   const similarEvents = await getSimilarEventsBySlug(slug);
 
