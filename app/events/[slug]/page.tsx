@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import BookEvent from "@/components/BookEvent";
+import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
+import EventCard from "@/components/EventCard";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -32,6 +34,27 @@ const EventAgenda = ({ agendaItems }: { agendaItems: string[] }) => (
     </ul>
   </div>
 );
+
+const normalizeStringArray = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    if (value.length === 1 && typeof value[0] === "string") {
+      return normalizeStringArray(value[0]);
+    }
+
+    return value.filter((item): item is string => typeof item === "string");
+  }
+
+  if (typeof value !== "string") return [];
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed)) return normalizeStringArray(parsed);
+  } catch {
+    // Plain strings are valid single-item values.
+  }
+
+  return [value];
+};
 
 const EventTags = ({ tags }: { tags: string[] }) => (
     <div className="flex flex-row gap-1.5 flex-wrap">
@@ -75,6 +98,8 @@ const EventDetails = async ({
 
   const bookings = 10
 
+  const similarEvents = await getSimilarEventsBySlug(slug);
+
   return (
     <section id="event">
       <div className="header">
@@ -107,14 +132,14 @@ const EventDetails = async ({
             <EventDetailItem icon="/icons/audience.svg" alt="audience" label={audience} />
           </section>
 
-          <EventAgenda agendaItems={JSON.parse(agenda[0])} />
+          <EventAgenda agendaItems={normalizeStringArray(agenda)} />
 
           <section className="flex-col-gap-2">
             <h2>About the Organizer</h2>
             <p>{organizer}</p>
           </section>
 
-          <EventTags tags={JSON.parse(tags[0])} />
+          <EventTags tags={normalizeStringArray(tags)} />
         </div>
         {/* Right Side - Booking Form */}
         <aside className="booking">
@@ -130,6 +155,15 @@ const EventDetails = async ({
               <BookEvent />
           </div>
         </aside>
+      </div>
+
+      <div className="flex w-full flex-col gap-4 pt-20">
+        <h2>Similar Events</h2>
+        <div className="events">
+              {similarEvents.length > 0 && similarEvents.map((similarEvent) => (
+                <EventCard key={similarEvent.title} {...similarEvent} />
+              ))}
+          </div>
       </div>
     </section>
   );

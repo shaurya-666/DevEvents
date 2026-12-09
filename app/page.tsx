@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
+import { cacheLife, io } from "next/cache";
 import ExploreBtn from "@/components/ExploreBtn";
 import EventCard from "@/components/EventCard";
 import connectDB from "@/lib/mongodb";
@@ -32,7 +32,9 @@ async function FeaturedEvents() {
   );
 }
 
-const Page = () => {
+const Page = async () => {
+  'use cache';
+  cacheLife("hours");
   return (
     <section>
       <h1 className="text-center">
