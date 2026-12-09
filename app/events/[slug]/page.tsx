@@ -4,6 +4,7 @@ import Image from "next/image";
 import BookEvent from "@/components/BookEvent";
 import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
 import EventCard from "@/components/EventCard";
+import { cacheLife } from "next/cache";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -71,6 +72,8 @@ const EventDetails = async ({
 }: {
   params: Promise<{ slug: string }>;
 }) => {
+  'use cache';
+  cacheLife("hours");
   const { slug } = await params;
   const request = await fetch(`${BASE_URL}/api/events/${slug}`);
   if (request.status === 404) return notFound();
@@ -80,6 +83,7 @@ const EventDetails = async ({
 
   const {
     event: {
+      _id: eventId,
       description,
       image,
       overview,
@@ -152,7 +156,7 @@ const EventDetails = async ({
               ) : (
                 <p className="text-sm">Be the first to book your spot!</p>
               )}
-              <BookEvent />
+              <BookEvent eventId={eventId} slug={slug} />
           </div>
         </aside>
       </div>
