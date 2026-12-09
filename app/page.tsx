@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import ExploreBtn from "@/components/ExploreBtn";
 import EventCard from "@/components/EventCard";
 import connectDB from "@/lib/mongodb";
 import Event from "@/database/event.model";
 
 async function FeaturedEvents() {
+  await io();
   await connectDB();
   const events = await Event.find().sort({ createdAt: -1 });
 
